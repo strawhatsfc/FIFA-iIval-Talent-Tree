@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA RIVAL - Mythical Talent Tree</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            margin: 20px;
+        }
+        td {
+            border: 1px solid black;
+            padding: 8px;
+            text-align: center;
+        }
+        input[type="number"] {
+            width: 50px;
+        }
+        input[type="text"] {
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <table>
+        <tr>
+            <td colspan="4">FIFA RIVAL - Mythical Talent Tree</td>
+        </tr>
+        <tr>
+            <td>Points Given</td>
+            <td></td>
+            <td id="points_given">0</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>Points Left</td>
+            <td></td>
+            <td id="points_left">26</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>Total Exp Spent</td>
+            <td></td>
+            <td id="total_exp">0</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td><input type="text" value="Talent 1" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers, and spaces only"></td>
+            <td><input type="text" value="Talent 2" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers, and spaces only"></td>
+            <td><input type="text" value="Talent 3" pattern="[a-zA-Z0-9 ]+" title="Letters, numbers, and spaces only"></td>
+        </tr>
+        <tr>
+            <td>Level 1</td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="1" data-level="1" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="2" data-level="1" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="3" data-level="1" class="talent_input"></td>
+        </tr>
+        <tr>
+            <td>Level 2</td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="1" data-level="2" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="2" data-level="2" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="3" data-level="2" class="talent_input"></td>
+        </tr>
+        <tr>
+            <td>Level 3</td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="1" data-level="3" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="2" data-level="3" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="3" data-level="3" class="talent_input"></td>
+        </tr>
+        <tr>
+            <td>Level 4</td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="1" data-level="4" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="2" data-level="4" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="3" data-level="4" class="talent_input"></td>
+        </tr>
+        <tr>
+            <td>Level 5</td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="1" data-level="5" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="2" data-level="5" class="talent_input"></td>
+            <td><input type="number" min="0" max="26" step="1" value="0" data-talent="3" data-level="5" class="talent_input"></td>
+        </tr>
+    </table>
+
+    <script>
+        const costs = [70, 100, 140, 200, 200];
+        const inputs = document.querySelectorAll('.talent_input');
+
+        inputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.dataset.oldValue = input.value;
+            });
+
+            input.addEventListener('change', () => {
+                let value = parseInt(input.value);
+                if (isNaN(value) || value < 0 || value > 26) {
+                    alert('Value must be an integer between 0 and 26.');
+                    input.value = input.dataset.oldValue;
+                    return;
+                }
+
+                const talent = input.dataset.talent;
+                if (!isSequential(talent)) {
+                    alert('Levels must be allocated sequentially. You must allocate at least 1 point to a lower level before allocating to a higher one.');
+                    input.value = input.dataset.oldValue;
+                    return;
+                }
+
+                const totalPoints = calculateSum();
+                if (totalPoints > 26) {
+                    alert('Total points allocated cannot exceed 26.');
+                    input.value = input.dataset.oldValue;
+                    return;
+                }
+
+                document.getElementById('points_given').innerText = totalPoints;
+                document.getElementById('points_left').innerText = 26 - totalPoints;
+                document.getElementById('total_exp').innerText = calculateExp();
+            });
+        });
+
+        function getTalentValues(talent) {
+            const vals = [];
+            for (let l = 1; l <= 5; l++) {
+                const inp = document.querySelector(`input[data-talent="${talent}"][data-level="${l}"]`);
+                vals.push(parseInt(inp.value) || 0);
+            }
+            return vals;
+        }
+
+        function isSequential(talent) {
+            const vals = getTalentValues(talent);
+            for (let i = 1; i < 5; i++) {
+                if (vals[i] > 0 && vals[i - 1] === 0) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function calculateSum() {
+            let sum = 0;
+            inputs.forEach(inp => {
+                sum += parseInt(inp.value) || 0;
+            });
+            return sum;
+        }
+
+        function calculateExp() {
+            let exp = 0;
+            for (let t = 1; t <= 3; t++) {
+                const vals = getTalentValues(t);
+                for (let l = 0; l < 5; l++) {
+                    exp += vals[l] * costs[l];
+                }
+            }
+            return exp;
+        }
+    </script>
+</body>
+</html>
